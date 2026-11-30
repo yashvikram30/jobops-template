@@ -1,0 +1,13 @@
+# Switch for /autoapply (the C lane), the only autonomous lane in this pipeline.
+#
+# enabled: false  -> DRY RUN. The lane does everything (gates, dossier, resume, fills the form,
+#                    composes the email) but STOPS before the final Submit / Send, takes a
+#                    screenshot, and writes exactly what it would have sent into inbox/handoff.md.
+# enabled: true   -> live. It submits forms and sends application email from the user's Gmail itself,
+#                    for grade-C leads only.
+#
+# the user chose to keep this lane on 2026-09-30. It ships in dry-run because it sends real email in his
+# name with no review. Flip to true only after he has read at least 3 dry-run batches in
+# inbox/handoff.md and is happy with the resumes and emails it would have sent.
+enabled: false
+dry_run_batches_reviewed: 0

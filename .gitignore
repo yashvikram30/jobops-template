@@ -1,0 +1,47 @@
+dashboard.html
+
+# GitHub issue-state cache for scripts/lib/state.mjs — derived, regenerate any time with
+# `node scripts/reconcile.mjs --refresh`. Untracked on purpose: the scout workflow does a bare
+# `git add inbox/`, and a cache written from the Actions runner's gh context would churn here.
+inbox/.issues.json
+
+# /job-video showcase media — copied from the portfolio repo, not duplicated in git
+
+video
+.env
+
+# application videos — large, kept local only, never pushed
+applications/**/*.mp4
+
+# mock-interview audio — local rehearsal recordings, never pushed
+applications/**/mock/*.webm
+applications/**/mock/*.wav
+
+# action-board local check state (not shared)
+inbox/.actions-state.json
+inbox/intents.json
+
+# live-session bridge — a running session's pid/heartbeat and its pending button presses.
+# Machine-local and worthless anywhere else; a committed session.json would make every clone
+# claim a session is listening.
+control/session.json
+control/queue.json
+
+# macOS Finder droppings — three of these were tracked until 2026-09-05, all swept in by a
+# blanket `git add -A` backup commit (builder-ops F13).
+.DS_Store
+**/.DS_Store
+
+# Archive of the original author's data. Kept locally for reference only; never commit.
+archive/
+
+# http.mjs stale-on-error copies and the per-source health ledger: machine-local, regenerated
+.cache/
+
+analytics.html
+
+# Next.js web app (web/): dependencies and build output are machine-local
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+inbox/run-log.jsonl

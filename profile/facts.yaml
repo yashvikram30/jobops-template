@@ -1,0 +1,87 @@
+# Hard facts: the single source of truth for every form field, resume and answer.
+# Everything the pipeline generates MUST agree with this file. Fill it in first, and update it here
+# before changing anything elsewhere. The values below are placeholders; replace all of them.
+
+identity:
+  full_name: Your Name
+  pronouns: they/them
+  email: you@example.com
+  phone: "+00 00000 00000"
+  location: Your City, Your Country        # CURRENT location, used verbatim on forms
+  resume_header_location: Your City, Your Country
+  languages: [English]
+  work_auth:
+    home_country: citizen
+    abroad: requires employer {Company} sponsorship
+    remote: open globally
+  links:
+    linkedin: https://linkedin.com/in/your-handle
+    portfolio: https://example.com
+    github: https://github.com/your-handle
+
+education:
+  school: Your University
+  degree: Your Degree
+  years: 2023 - 2027
+  cgpa: "0.00"
+
+availability:
+  now: "Describe when you can start and any current commitments."
+  preference: "Full-time is the main target. Internships are acceptable."
+
+experience:
+  - title: Your Role
+    company: Your Employer
+    location: City (onsite or remote)
+    framing: >-
+      One or two sentences of what you actually did, true and checkable. No numbers you cannot defend.
+    stack: Language, Framework, Database
+
+projects:
+  - name: Example Project
+    github: https://github.com/your-handle/example-project
+    framing: >-
+      What it is, how it works, and one checkable artifact (repo, merged PR, placement).
+    stack: Language, Framework
+
+skills:
+  # Honest depth. The pipeline grades leads on this, so do not inflate it.
+  strong: []
+  working: []
+  light: []
+  avoid_claiming: []          # skills you do not have, or do not want to be hired for
+
+target:
+  roles_primary: [Backend Engineer, Full-Stack Engineer]
+  roles_secondary: []
+  roles_excluded: []
+  seniority: "New grad / intern / junior."
+  priority_order:
+    - "1. Roles that sponsor a {Company} abroad"
+    - "2. Remote roles"
+    - "3. Onsite roles at home"
+  internship_stipends: "Describe the monthly stipend you will accept."
+
+knockout_answers:
+  # Honest defaults for common screening questions. A generated answer must never contradict these.
+  work_authorisation: "State your work authorisation."
+  visa_sponsorship_abroad: "State whether you need sponsorship abroad."
+  relocation: "State where you will relocate."
+  current_location: "Your City, Your Country."
+  years_of_experience: "State it honestly."
+  start_date: "State it honestly."
+  salary_expectation: "Open to discussion based on the role and team."
+  notice_period: "State it honestly."
+
+banned_claims:
+  # Add every number or claim you cannot defend. No skill may write them anywhere.
+  - claim: "example: improved X by 60%"
+    why: "never measured"
+
+deliberate_omissions:
+  - "Things you choose not to state (for example prize amounts)."
+
+gig:
+  starting_price_usd: 0
+  applies_to: "simple, scoped gigs"
+  client_regions: "set in profile/gig-lane.yaml"

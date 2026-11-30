@@ -1,0 +1,19 @@
+{
+  "_doc": "Per-host policy for scripts/lib/http.mjs. defaults apply to every host; hosts[host] overrides them. profile: navigate (a person opening the URL) or xhr (the site's own page calling its own API: adds Referer/Origin and Sec-Fetch cors headers). alt[url] lists same-format alternate endpoints tried when the live attempts fail. stale:false disables the last-good-copy fallback for a host. Never add credentials or cookies here.",
+  "defaults": { "minGapMs": 400, "retries": 3, "profile": "navigate", "stale": true },
+  "hosts": {
+    "remoteok.com": { "profile": "xhr", "minGapMs": 1000 },
+    "remotive.com": { "profile": "xhr", "minGapMs": 1000 },
+    "himalayas.app": { "profile": "xhr", "minGapMs": 800 },
+    "www.arbeitnow.com": { "profile": "xhr" },
+    "weworkremotely.com": { "minGapMs": 1500 },
+    "www.tokyodev.com": { "minGapMs": 1500 },
+    "japan-dev.com": { "minGapMs": 1000 },
+    "wellfound.com": { "minGapMs": 2500, "retries": 2 },
+    "www.ycombinator.com": { "minGapMs": 600 },
+    "hn.algolia.com": { "minGapMs": 150 },
+    "raw.githubusercontent.com": { "minGapMs": 150 },
+    "boards-api.greenhouse.io": { "minGapMs": 400 }
+  },
+  "alt": {}
+}
