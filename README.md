@@ -26,18 +26,18 @@ This repo contains no personal data. Do not commit your own `inbox/`, `applicati
 Claude does the mechanical and research work. You do the judgment and the sending.
 
 ```mermaid
-flowchart LR
-  A[Scouts] --> B[leads.md<br/>graded A to F]
-  B --> C[Gates + rank<br/>+ posting proof]
-  C --> D{Lane}
-  D -->|A or B| E[Referral ask first]
-  D -->|C| F[C lane<br/>dry run]
-  E --> G[Work it:<br/>research, resume, letter, pack]
-  G --> H[Two reviewers]
-  H --> I((You send))
+flowchart TD
+  A["Scouts"] --> B["leads.md graded A to F"]
+  B --> C["Gates + rank + posting proof"]
+  C --> D{"Lane"}
+  D -->|A or B| E["Referral ask first"]
+  D -->|C| F["C lane dry run"]
+  E --> G["Work it: research, resume, letter, pack"]
+  G --> H["Two reviewers"]
+  H --> I(("You send"))
   F --> I
-  I --> J[tracker.md<br/>follow-ups]
-  J --> K[learnings.md]
+  I --> J["tracker.md follow-ups"]
+  J --> K["learnings.md"]
   K -.-> G
 ```
 
@@ -57,17 +57,17 @@ A lane is a route a lead can take. Only two lanes can act on their own, and both
 
 ```mermaid
 flowchart TD
-  L[New lead] --> P{Posting opened<br/>and proven live?}
-  P -->|No| X[No lead, ask nobody]
-  P -->|Yes| G{Grade}
-  G -->|A or B| R[Find people who can refer you]
-  R --> S[You send the ask]
-  S --> AP[You apply]
-  G -->|C| C[C lane: fill and draft,<br/>stop before Submit]
-  G -->|D or F| N[Drop]
-  AP --> T[Tracker: sent]
-  T -->|7 days silent| U[Follow-up draft]
-  U -->|7 more days| V[Ghosted]
+  L["New lead"] --> P{"Posting opened and proven live?"}
+  P -->|No| X["No lead, ask nobody"]
+  P -->|Yes| G{"Grade"}
+  G -->|A or B| R["Find people who can refer you"]
+  R --> S["You send the ask"]
+  S --> AP["You apply"]
+  G -->|C| C["C lane: fill and draft, stop before Submit"]
+  G -->|D or F| N["Drop"]
+  AP --> T["Tracker: sent"]
+  T -->|7 days silent| U["Follow-up draft"]
+  U -->|7 more days| V["Ghosted"]
 ```
 
 ### Scout channels
@@ -106,16 +106,19 @@ flowchart TD
 ```mermaid
 flowchart LR
   subgraph Stores
-    L[inbox/leads.md]
-    R[inbox/referrals.md]
-    A[applications/ folders]
-    T[applications/tracker.md]
+    L["inbox/leads.md"]
+    R["inbox/referrals.md"]
+    A["applications/ folders"]
+    T["applications/tracker.md"]
   end
-  L & R & A & T --> S[scripts/lib/state.mjs]
-  S --> B[Board]
-  S --> F[followups]
-  S --> N[analytics]
-  B -->|moves| M[transitions.mjs]
+  L --> S["scripts/lib/state.mjs"]
+  R --> S
+  A --> S
+  T --> S["scripts/lib/state.mjs"]
+  S --> B["Board"]
+  S --> F["followups"]
+  S --> N["analytics"]
+  B -->|moves| M["transitions.mjs"]
   M --> L
   M --> T
 ```
