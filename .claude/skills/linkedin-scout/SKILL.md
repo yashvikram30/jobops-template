@@ -57,7 +57,7 @@ page. What works:
   `javascript_tool`; do not rely on it. Scroll once or twice (`scroll`, 8 ticks) and re-read to
   load more; results lazy-load. Posts carry no status URL in the text, so keep the poster's
   name and the post's `lnkd.in` apply link as the source reference.
-- **Jobs search:** `li[data-occludable-job-id]`. **Every card renders twice** — dedupe on
+- **Jobs search:** (old selector `li[data-occludable-job-id]` is dead; use the 2026-12-16 recipe below) **Every card renders twice** — dedupe on
   `innerText` or you will double every lead.
 - **Alumni cards:** see `/network-scout` lens 3. Dedupe by **name**, not URL: the same person
   appears once under a vanity slug and once under an `ACoAA…` URN slug.
@@ -125,6 +125,15 @@ stalest cells. What the 2026-10-13 tests changed:
 - Rare quoted job titles ("solidity developer", "web scraping engineer") still return nothing; use
   the pools' common words.
 - The log namespace was reset (`linkedin3:`), so every cell starts as never-run.
+
+**Tested recipe (2026-12-16), Jobs tab. Use this one; it replaces every earlier Jobs-tab selector, scroll or "virtualized list" note in this file.**
+1. Load the search URL, wait 5s. Paste `.claude/skills/linkedin-scout/li-jobs-dom.js` into `javascript_tool`.
+2. `window.__lj.cards().length` gives the page's cards (25). They are all in the DOM, so no scrolling is needed. A scroll container is not virtualized on this layout.
+3. `await window.__sum([0,1,2,3,4])`, five at a time (a call over 45s times out). Read the lines, then for every card with no clear veto read the body: `(await window.__lj.open(i)).text` sliced from `About the job`, in pieces of about 900 characters (longer output is cut).
+4. No years line is not "no bar": read the requirements section before keeping. A `STALE?` mark means open that card again.
+5. Page 2: click the `Next` button inside `window.__lj.list()` (or load `&start=25`), wait 4s. `window.__lj` survives a Next click; paste the file again after a navigate.
+6. Never return a URL or raw `href` from `javascript_tool`, and strip `= ? & %` from text, or the result is blocked as cookie or query-string data. Get a job's link as `https://www.linkedin.com/jobs/view/{currentJobId}/`.
+If `cards()` is empty or `list()` is undefined, LinkedIn changed the layout again: probe the scrollers, fix the helper file and this recipe in the same session.
 
 **For every query, read the top 10 results, not the first two.** LinkedIn lazy-loads the feed, so
 `get_page_text` straight after load shows two or three posts. Load the URL, wait 5s, scroll 8 ticks

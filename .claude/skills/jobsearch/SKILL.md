@@ -116,7 +116,7 @@ rotates the wording every visit and remembers what ran (`inbox/.query-log.json`)
 starts with whatever is stalest. **Run every query in the plan, one at a time and in order, reading
 each before the next, and on LinkedIn read the TOP 10 posts of every content query** (load, scroll
 three times, extract ten; the snippet is in `/linkedin-scout`) **and the whole list of every Jobs-tab
-search with `get_page_text`**: it is his real account, so never in parallel, never past the plan's
+search with the tested recipe (2026-12-16) in `/linkedin-scout` and its helper `li-jobs-dom.js`**. The plan's first search is a standing one: "software engineer", all work types, past 24 hours. It is his real account, so never in parallel, never past the plan's
 cap (15 for X, 40 for LinkedIn), and stop the channel at any checkpoint. These plan queries are in
 addition to the lenses in the channel's own skill (warm channel, inbound, Grok), not a replacement.
 

@@ -384,7 +384,12 @@ for (const ch of channels) {
       if (!flag("--dry")) log.cells[c.key] = { runs: (c.runs ?? 0) + 1, last: date, channel: ch };
     });
     if (!flag("--no-jobs") && JOBS_N > 0) {
-      const jobs = pick(liJobCells(log), Math.min(JOBS_N, 15));
+      // Standing search "Software Engineer", on-site, remote and hybrid together (no f_WT filter), past 24 hours, every run.
+      const standing = { key: "lijobs:STANDING software engineer|India all work types", title: "software engineer", place: "India, on-site or remote or hybrid",
+        url: "https://www.linkedin.com/jobs/search/?keywords=software%20engineer&geoId=102713980&f_TPR=r86400&sortBy=DD" };
+      standing.last = log.cells[standing.key]?.last ?? null;
+      standing.runs = log.cells[standing.key]?.runs ?? 0;
+      const jobs = [standing, ...pick(liJobCells(log), Math.min(JOBS_N, 15))];
       console.log(`\nLINKEDIN Jobs tab: ${jobs.length} generic-title searches (India, remote, metros), past week, newest first`);
       console.log("Load the URL, wait 5s, read with get_page_text (the list renders ~25 cards with 'Posted X ago'); skip Senior/Staff/II+ titles, dedupe by company+title, open a card only when the title and place fit. Never Easy Apply, Save, Follow or alert.\n");
       jobs.forEach((c, i) => {
