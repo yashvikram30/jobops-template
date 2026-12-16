@@ -5,6 +5,8 @@ description: Assemble the final application pack for one company — every form 
 
 # Apply Pack
 
+**First step (the user, 2026-12-02):** run `node scripts/company-playbook.mjs brief <company>` and follow its rules, referral contacts and sequence before anything else; record the outcome with the same script afterwards.
+
 Inputs: dossier.md, final resume.md (must already be ats-score ≥ 80), outreach.md,
 cover-letter.md (run /cover-letter first if the form has a letter or long "why us" field),
 `profile/facts.yaml`, `profile/learnings.md` (its "form questions seen" section extends
@@ -23,7 +25,7 @@ the staples below). Output: `applications/{company}/pack.json`.
     "linkedin": "https://linkedin.com/in/your-handle", "github": "https://github.com/your-handle",
     "portfolio": "https://example.com", "twitter": "https://x.com/your-handle"
   },
-  "resume_file": "resume.pdf",
+  "resume_file": "your_name_resume.pdf",
   "cover_letter_file": "cover-letter.pdf",
   "answers": [
     { "match": ["why.*(company|us|here)", "interested in"], "text": "..." },
@@ -39,7 +41,7 @@ the staples below). Output: `applications/{company}/pack.json`.
 ```
 
 ## Rules
-- **Attach the right file** (the CV is retired, the user 2026-10-14): `resume.pdf` in the resume slot and
+- **Attach the right file** (the CV is retired, the user 2026-10-14): `your_name_resume.pdf` in the resume slot (the name is a rule, the user 2026-12-15) and
   `cover-letter.pdf` in a letter slot. If the form asks for a "CV" and has one slot, upload `resume.pdf` and say
   so in `notes_for_user`. If it has a text field for a letter or "why us", paste the text of `cover-letter.md`.
   The extension fills fields; the file upload is his.

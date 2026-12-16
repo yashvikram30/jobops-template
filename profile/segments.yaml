@@ -1,0 +1,2 @@
+# Optional segments. Only the value true turns one on.
+cold: false

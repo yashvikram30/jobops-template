@@ -59,7 +59,7 @@ const BUCKETS = {
   remote:   { w: 3, terms: ["remote", "remote worldwide", "work from anywhere", "fully remote", "remote India", "remote-first", "remote APAC", "anywhere in the world", "async team", "IST timezone"] },
   india:    { w: 4, terms: ["Bengaluru", "Bangalore", "Hyderabad", "Pune", "Gurugram", "Gurgaon", "Mumbai", "Chennai", "Noida", "Delhi NCR", "Delhi", "Kolkata", "Ahmedabad", "Kochi", "Jaipur", "Indore", "your city", "Chandigarh", "Coimbatore", "remote India", "work from home India", "India"] },
   europe:   { w: 2, terms: ["Berlin", "Munich", "London", "UK", "Amsterdam", "Netherlands", "Germany", "Ireland", "Dublin", "Zurich", "Switzerland", "Paris", "France", "Stockholm", "Sweden", "Copenhagen", "Denmark", "Helsinki", "Finland", "Lisbon", "Portugal", "Barcelona", "Spain", "Warsaw", "Poland", "Tallinn", "Estonia", "Prague", "Vienna", "Belgium"] },
-  asia:     { w: 1, terms: ["Singapore", "Tokyo", "Japan", "Seoul", "South Korea", "Hong Kong", "Taiwan", "Kuala Lumpur", "Malaysia", "Bangkok"] },
+  asia:     { w: 1, terms: ["Singapore", "your current city", "Japan", "Seoul", "South Korea", "Hong Kong", "Taiwan", "Kuala Lumpur", "Malaysia", "Bangkok"] },
   gulf:     { w: 2, terms: ["Dubai", "UAE", "Abu Dhabi", "Doha", "Qatar", "Riyadh", "Saudi Arabia", "Bahrain"] },
   americas: { w: 1, terms: ["Toronto", "Vancouver", "Montreal", "Waterloo", "Canada"] },
   oceania:  { w: 1, terms: ["Sydney", "Melbourne", "Australia", "New Zealand", "Auckland"] },
@@ -384,7 +384,7 @@ for (const ch of channels) {
       if (!flag("--dry")) log.cells[c.key] = { runs: (c.runs ?? 0) + 1, last: date, channel: ch };
     });
     if (!flag("--no-jobs") && JOBS_N > 0) {
-      // Standing search "Software Engineer", on-site, remote and hybrid together (no f_WT filter), past 24 hours, every run.
+      // Standing search (the user, 2026-12-16): "Software Engineer", on-site, remote and hybrid together (no f_WT filter), past 24 hours, every run.
       const standing = { key: "lijobs:STANDING software engineer|India all work types", title: "software engineer", place: "India, on-site or remote or hybrid",
         url: "https://www.linkedin.com/jobs/search/?keywords=software%20engineer&geoId=102713980&f_TPR=r86400&sortBy=DD" };
       standing.last = log.cells[standing.key]?.last ?? null;

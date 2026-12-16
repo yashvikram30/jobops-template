@@ -37,6 +37,7 @@ import { reachability } from "./lib/reachability.mjs";
 import { matchKeywords, isExcludedStack } from "./lib/keywords.mjs";
 import { ENG_HINT, NON_ENG, MID_LEVEL_TITLE } from "./lib/titles.mjs";
 import { today } from "./lib/today.mjs";
+import { buildDigest } from "./lib/careers-digest.mjs";
 import { tlsFetch, noteRows } from "./lib/http.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -590,6 +591,25 @@ for (const j of live) {
 }
 
 hits.sort((a, b) => b.score - a.score);
+
+// ---------------------------------------------------------------- careers digest
+// Every India or remote company seat that passed the title filter, new or not, with its years bar
+// and why it did or did not become a hit. Printed even when there is nothing new (the user, 2026-12-08).
+if (ONLY === "mnc") {
+  const digest = buildDigest(all.filter((j) => ENG_HINT.test(j.title) && !NON_ENG.test(j.title)), (j) => {
+    if (isExcludedStack(`${j.title} ${j.text}`)) return { status: "excluded", reason: "excluded stack" };
+    const { strong, weak } = matchKeywords(j.text);
+    if (strong.length < 1 && weak.length < 2) return { status: "keyword-miss", reason: "no stack word in the body" };
+    const r = reachability({ text: j.text, location: j.location });
+    if (r.status === "blocked") return { status: "blocked", reason: r.reason };
+    return seen[j.id] && !IGNORE_SEEN ? { status: "seen", reason: "reported on an earlier run" } : { status: "new" };
+  });
+  mkdirSync(INBOX, { recursive: true });
+  writeFileSync(join(INBOX, `careers-digest-${today()}.json`), JSON.stringify({ pulled: today(), count: digest.length, digest }, null, 2));
+  const small = digest.filter((d) => d.status !== "level-2" && (d.years == null || d.years <= 2));
+  console.log(`\nCAREERS DIGEST: ${digest.length} India or remote seats, ${small.length} with no years bar above 2 (full list: inbox/careers-digest-${today()}.json)`);
+  for (const d of small.slice(0, 25)) console.log(`  [${d.status}] ${d.company} | ${d.title} | ${d.location.slice(0, 30)} | ${d.reads}\n        ${d.url}`);
+}
 
 // ---------------------------------------------------------------- write
 mkdirSync(INBOX, { recursive: true });

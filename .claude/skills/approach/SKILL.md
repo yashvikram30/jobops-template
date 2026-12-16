@@ -5,6 +5,8 @@ description: Stage every outbound touch for a job or a list of jobs in the user'
 
 # Approach
 
+**First step (the user, 2026-12-02):** run `node scripts/company-playbook.mjs brief <company>` and follow its rules, referral contacts and sequence before anything else; record the outcome with the same script afterwards.
+
 the user's own words (2026-11-20): "you open LinkedIn and Gmail and whatever to send, do everything and just
 wait for me to click send." This skill does all the clicking and typing up to the last button and stops.
 It is **copilot staging, not sending**: the final Send, Connect-with-note Send, Submit and Gmail Send are his.

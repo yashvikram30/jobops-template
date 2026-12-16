@@ -104,7 +104,7 @@ test("two postings at one company: working one leaves the other undecided and th
   assert.match(leads, /- \[ \] \*\*Amazon\*\*.*SDE I FTC/);
   const t = f.read("applications/tracker.md");
   assert.match(t, /sent 2026-10-01/);
-  assert.match(t, /drafted 2026-11/);
+  assert.match(t, new RegExp(`drafted ${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`));
   f.done();
 });
 

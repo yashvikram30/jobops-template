@@ -85,7 +85,7 @@ real call.
 
    ```bash
    cd ~/PROJECTS/Me/learn-ops
-   node scripts/tested.mjs --record --concept "Go channels, buffered vs unbuffered" \
+   node ~/PROJECTS/Me/learn-ops/scripts/tested.mjs --record --concept "Go channels, buffered vs unbuffered" \
      --status gap --area Go --score 0/5 --evidence learner/exams/baseline/
    ```
 
@@ -96,7 +96,7 @@ real call.
    accurately when asked to reflect, far better than he performs live, and the two need opposite
    remedies.
 
-   `node scripts/tested.mjs --due` is what surfaces a concept whose re-test has come round.
+   `node ~/PROJECTS/Me/learn-ops/scripts/tested.mjs --due` is what surfaces a concept whose re-test has come round.
 
 For a real interview, also update the tracker row via `/outcome`, including the closing line
 verbatim.

@@ -6,7 +6,7 @@
  *   ./jobsearch --quick            # skip YC's slow full-JD pass
  *   ./jobsearch --interactive      # browser half in a live Claude session you can watch and steer
  *   ./jobsearch --no-browser       # scriptable half only (~1 min, no Claude, no Chrome)
- *   ./jobsearch --only x,linkedin,naukri,alumni,signals,cold  # restrict the browser half to some channels
+ *   ./jobsearch --only linkedin,naukri,alumni,signals,cold  # restrict the browser half to some channels
  *   ./jobsearch --no-replies       # skip /check-replies (it runs by default: Gmail MCP or his Chrome, read-only, drafts only)
  *   ./jobsearch --work N           # work the top N ranked new A/B leads to a finished folder (default 3, 0 = none)
  *   ./jobsearch --no-tests         # skip the repo self-tests in the closing health phase
@@ -24,7 +24,7 @@
  *   2b. guard      node scripts/posting-guard.mjs --scan-inbox   hidden text and injection-shaped lines in what the scouts pulled
  *   3. gates       node scripts/gate.mjs --queue     dead / duplicate / unreachable leads, A and B
  *   3b. rank       node scripts/rank-leads.mjs       one ranked shortlist of today's new A/B leads
- *   4. browser     claude --chrome (/all-scouts)     X (incl. Grok), LinkedIn (content + Jobs tab), Naukri,
+ *   4. browser     claude --chrome (/all-scouts)     LinkedIn (content + Jobs tab), Naukri,
  *                  the alumni referral search (your college seniors), then judgment grading, board
  *                  cards and the report.
  *                  The browser half also WORKS the top ranked leads end to end (research, tech-read, resume, letter,
@@ -45,6 +45,7 @@
  * health, the gates, then the model's COVERAGE report. It no longer depends on the model remembering
  * to include the follow-ups.
  */
+import { segmentEnabled } from "./lib/segments.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -76,11 +77,13 @@ const REPLIES = !has("no-replies");
 const WORK_N = Math.max(0, Number(flag("work", 3)) || 0);
 const NO_TESTS = has("no-tests");
 const BROWSER_TIMEOUT_MIN = Number(flag("timeout", 60));
-const ALL_CHANNELS = ["x", "linkedin", "naukri", "finland", "alumni", "signals", "cold"];
+const ALL_CHANNELS = ["linkedin", "naukri", "finland", "alumni", "signals", "cold"];
 // Naukri is skipped by decision (the user, 2026-10-19): it stays selectable with --only naukri but is not in a default run.
-const DEFAULT_CHANNELS = ALL_CHANNELS.filter((c) => c !== "naukri");
+// The cold segment is closed by the user (2026-12-04) until profile/segments.yaml says `cold: true`.
+const COLD_OPEN = segmentEnabled("cold");
+const DEFAULT_CHANNELS = ALL_CHANNELS.filter((c) => c !== "naukri" && (c !== "cold" || COLD_OPEN));
 const CHANNELS = (flag("only", DEFAULT_CHANNELS.join(",")))
-  .split(/[,\s]+/).map((s) => s.toLowerCase()).filter((s) => ALL_CHANNELS.includes(s));
+  .split(/[,\s]+/).map((s) => s.toLowerCase()).filter((s) => ALL_CHANNELS.includes(s) && (s !== "cold" || COLD_OPEN));
 const REPORT = join(ROOT, "inbox", `jobsearch-${DATE}.md`);
 
 const c = (code, s) => `\x1b[${code}m${s}\x1b[0m`;
@@ -88,7 +91,7 @@ const bold = (s) => c(1, s);
 const rule = (title) => console.log(`\n${bold(`── ${title} ${"─".repeat(Math.max(0, 66 - title.length))}`)}`);
 
 function readFileSyncHeader() {
-  return "usage: ./jobsearch [--quick] [--interactive] [--no-browser] [--only x,linkedin,finland,alumni,signals,cold] [--no-replies] [--work N] [--no-tests] [--board] [--timeout MIN] [--dry-run]";
+  return "usage: ./jobsearch [--quick] [--interactive] [--no-browser] [--only linkedin,finland,alumni,signals,cold] [--no-replies] [--work N] [--no-tests] [--board] [--timeout MIN] [--dry-run]";
 }
 
 const strip = (t) => String(t).replace(/\x1b\[[0-9;]*m/g, "");
@@ -138,15 +141,14 @@ function pendingIntents() {
 }
 
 // ------------------------------------------------------------------ the browser-half prompt
-const ALUMNI_STEP = "/network-scout lens 3 + lens 2, alumni only (FIRST read inbox/referrals.md and advance in-flight rows: accepted invites need their stage-2 ask drafted, 7-day nudges due, silent asks marked no-reply). Then for EVERY undecided A/B lead in inbox/leads.md with no row in referrals.md, search the your college alumni tab with ?keywords={company} (one query at a time, read the page, no profile visits) and keep only a result whose headline really names that company, because the keyword box fuzzy-matches (Arora for Aurora, vector for CVect). Pick one senior per company (grad 2021-2025, engineering, a Connect button, not Follow-only), queue the row in inbox/referrals.md and save the invite note (300 chars) and stage-2 ask drafts. Also run the alumni keywords founder and CTO and note any alumnus whose company is hiring. A yes-we-are-hiring answer found anywhere is a lead. At most 5 new rows per run. Drafts only: never send an invite or a message"
-const X_STEP = "/x-scout (FIRST run `node scripts/query-plan.mjs --channel x --grok` and paste each Grok prompt in its plan one at a time: India internships, India full-time, remote, then two abroad places. Then the search lenses AND its Grok pass. Open every status link Grok returns before it becomes a lead)";
+const ALUMNI_STEP = "/network-scout lens 3 + lens 2, alumni only (FIRST read inbox/referrals.md and advance in-flight rows: accepted invites need their stage-2 ask drafted, 7-day nudges due, silent asks marked no-reply). Then for EVERY undecided A/B lead in inbox/leads.md with no row in referrals.md, search the your college alumni tab with ?keywords={company} (one query at a time, read the page, no profile visits) and keep only a result whose headline really names that company, because the keyword box fuzzy-matches (Arora for Aurora, vector for CVector). Pick one senior per company (grad 2021-2025, engineering, a Connect button, not Follow-only), queue the row in inbox/referrals.md and save the invite note (300 chars) and stage-2 ask drafts. Also run the alumni keywords founder and CTO and note any alumnus whose company is hiring. A yes-we-are-hiring answer found anywhere is a lead. At most 5 new rows per run. Drafts only: never send an invite or a message"
 const LINKEDIN_STEP = "/linkedin-scout (FIRST run `node scripts/query-plan.mjs --channel linkedin`. Work every content query in its plan one at a time, reading the TOP 10 posts of each (load, scroll three times, extract ten): each already carries the hiring word and a NOT filter against US staffing, so do not edit it. Then work its Jobs-tab searches, which are generic seat titles in India and remote and already carry the past-24-hours filter (f_TPR=r86400), read with get_page_text; drop Senior and II+ titles and dedupe by company and title. Also load his Jobs-home preferences list with the same 24-hour filter (https://www.linkedin.com/jobs/search-results/?origin=PREFERENCES_LANDING&f_TPR=r86400 after opening linkedin.com/jobs/ and pressing Show all on Jobs based on your preferences). Then run the 24-hour sweep from /linkedin-scout (open every posting that passes the title filter, fewest applicants first: Be an early applicant and Actively reviewing before Over 100 people clicked apply; record the clicked-apply total, posted age, apply link and who works there; stop at 30 postings opened) and carry the low-applicant ones into the ranked shortlist Then post and content search. Niche stack words on the Jobs tab are still broken; use the plan's generic titles)";
 const NAUKRI_STEP = "/naukri-scout (his logged-in Naukri, India fresher and remote: the run in its skill, about 12 searches with experience=0&jobAge=7, one at a time, Sort by Date, read each page with the DOM snippet in the skill. Never click Apply, Save, alerts or Complete profile. Drop consultancy-posted cards with no named client, and stop at any captcha or login wall)";
 const FINLAND_STEP = "/finland-scout, Work in Finland in his own Chrome (a new tab, one search at a time, read-only). FIRST run `node scripts/finland-plan.mjs`, which prints 8 searches with DIFFERENT terms every run (seat-level words and role phrases, stalest first). Read every search's page 1 with the extractor in the skill (page 2 only when page 1 is full and still on target), save the rows and run `node scripts/finland-plan.mjs --triage rows.json` to drop senior, off-lane, Rust and duplicate cards, then open at most 15 surviving postings, entry-level first, and read years, Finnish, work-permit or sponsorship text, start date and pay. Drop anything needing Finnish, EU or EEA right to work with no sponsorship, more than about 2 years, or a start before 1 January 2027. Add the real ones with `node scripts/add-leads.mjs` (never append to leads.md by hand). Never click Apply or Sign in, never create an account)";
 const SIGNALS_STEP = "the signal-to-people step in the /jobsearch skill (step 6, 'Signal to people'): for every A or B funding signal of the last 21 days in inbox/signals.md, and any US agentic-AI company named in the scouts, find its LinkedIn company page and read /people/ (the India link test: at least 5 listed staff live in India or 25 percent, engineering at least 5; note 1st-degree connections and your college alumni first), read /jobs/ (an empty Jobs tab is the target), pick one to three people from the People page headlines only, and write the company, signal source, India share, people with exact profile URLs and a drafted 300-character invite note to inbox/people-agentic-india.md. Max 3 new companies. Read-only, never send, never connect.";
 const COLD_STEP = "/cold-outreach, the cold segment (read profile/cold-methods.md first). Run `node scripts/cold-targets.mjs`, and also pick small startups YOURSELF from fresh funding news in Chrome (Inc42, YourStory, Entrackr, TechCrunch seed and pre-seed from the last two weeks; hiring is NOT required, a recent raise is the signal). Pick at most 3 new targets that are not in applications/tracker.md or inbox/cold.md, one person each (founder or CTO under about 30 people, else an engineering lead), published email only, never guess one. For each: stack-probe and read their public docs, changelog and site (public pages only, never create an account), choose a method from cold-methods.md and MAKE a real artifact (a checked teardown with numbers, two internals questions from what you observed, a small PR draft, a recording script, a mini-build). No artifact in about 45 minutes means skip the target and say why. Write applications/{slug}/dossier.md and outreach.md (## Cold email with To and Subject, ## LinkedIn connection note of 300 characters at most, ## LinkedIn message after accept, ## Follow-up in 7 days that adds something new), run the swap, artifact, 60-second, model-tell and read-aloud tests, run node scripts/pack-check.mjs {slug}, add a row to inbox/cold.md and a tracker row (drafted, follow-up none, channel cold email or cold LinkedIn, Drafted NOT sent). Indian startups use the formal India register in profile/voice.md. Drafts only: never send, connect, message, like or follow"
 const channelList = CHANNELS.length
-  ? CHANNELS.map((ch) => ({ alumni: ALUMNI_STEP, signals: SIGNALS_STEP, cold: COLD_STEP, x: X_STEP, linkedin: LINKEDIN_STEP, naukri: NAUKRI_STEP, finland: FINLAND_STEP }[ch])).join(", then ")
+  ? CHANNELS.map((ch) => ({ alumni: ALUMNI_STEP, signals: SIGNALS_STEP, cold: COLD_STEP, linkedin: LINKEDIN_STEP, naukri: NAUKRI_STEP, finland: FINLAND_STEP }[ch])).join(", then ")
   : "(none requested)";
 
 function browserPrompt() {
@@ -182,13 +184,12 @@ function browserPrompt() {
     `FINISH with a report in this exact shape and nothing after it:`,
     `COVERAGE`,
     ...(REPLIES ? [`- check-replies: ran | blocked (why); active companies searched, replies / rejections / invites found, reply drafts created`] : []),
-    `- x-scout: ran | blocked (why) | not requested; posts read, L1/L2/L3 counts, Grok posts verified of returned`,
     `- linkedin-scout: ran | blocked (why) | not requested; content queries run of the plan (n of n), Jobs-tab searches run (n of n), posts and cards read, leads kept`,
     `- naukri-scout: ran | blocked (why) | not requested; searches run (n of n), cards read, kept, graded A/B`,
     `- finland-scout: ran | blocked (why) | not requested; searches run (n of n) and which terms, cards read, kept after triage, postings read, leads added (A/B/C), what the walls dropped (Finnish, EU right to work, years)`,
     `- alumni: ran | blocked (why) | not requested; in-flight rows advanced, companies searched, new rows queued, hiring answers found`,
     `- signals: ran | blocked (why) | not requested; funding signals read, companies passing the India link test, people found, drafts written`,
-    `- cold: ran | blocked (why) | not requested; targets picked (and from which funding signal), artifacts made, drafts written, targets skipped and why`,
+    `- cold: CLOSED by the user until profile/segments.yaml says cold: true (not a gap); if open: ran | blocked (why) | not requested; targets picked (and from which funding signal), artifacts made, drafts written, targets skipped and why`,
     `- shortlist: worked | skipped (why) | not requested; companies taken from the ranking and how far each got (folder complete, pack-check clean) or where it stopped`,
     `- follow-ups: drafted (companies) | none overdue | no route`,
     `- posting guard: scouts' flagged count, pages you scanned, anything flagged and what you did`,
@@ -340,6 +341,9 @@ results.guard = await runCapture("scripts/posting-guard.mjs", ["--scan-inbox"], 
 rule("4/10  gates on the A/B pile");
 results.gates = await runCapture("scripts/gate.mjs", ["--queue", "--grade", "A,B", "--limit", "15"], 6);
 
+// Referral-ready list (the user, 2026-12-02): companies where people can already refer him and only an opening is missing.
+results.referralReady = await runCapture("scripts/referral-ready.mjs", ["check"], 3);
+
 rule("5/10  rank today's new A/B leads");
 // One ranked shortlist, so the browser half works the best leads first instead of whichever came first.
 results.rank = await runCapture("scripts/rank-leads.mjs", ["--top", "8"], 2);
@@ -466,6 +470,9 @@ const report = [
   ``,
   `### Gates`,
   fence(results.gates.out || "(no output)"),
+  ``,
+  `#### Referral-ready openings (referral-ready.mjs check; a NEW row is a seat that someone on file can refer him into)`,
+  fence(results.referralReady?.out || "(no output)"),
   ``,
   `### Ranked shortlist`,
   fence(results.rank.out || "(no output)"),

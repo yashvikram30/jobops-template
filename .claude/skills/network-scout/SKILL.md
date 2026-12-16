@@ -70,7 +70,8 @@ The alumni tab, which needs **zero profile visits** and therefore doesn't touch 
 bulk-visit ban:
 
 ```
-https://www.linkedin.com/school/your-college/people/?keywords={q}
+https://www.linkedin.com/search/results/people/?keywords={q}&schoolFilter=%5B%22YOUR_SCHOOL_ID%22%5D
+(2026-12-09: the old `school/.../people/?keywords=` URL now redirects to /alumni/ and ignores the keyword; this people-search URL with the your college school filter id YOUR_SCHOOL_ID works and returns the same alumni cards, read-only.)
 ```
 
 3,051 alumni are on there. `?keywords=` works as a real URL param and searches title, keyword

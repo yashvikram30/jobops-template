@@ -14,8 +14,10 @@
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { segmentEnabled } from "./lib/segments.mjs";
 import { loadState, loadLeads, canon, ROOT, TODAY } from "./lib/state.mjs";
 
+if (!segmentEnabled("cold")) { console.log("cold segment is CLOSED (the user, 2026-12-04). Set `cold: true` in profile/segments.yaml only when he asks to turn it on."); process.exit(0); }
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i === -1 ? d : argv[i + 1]; };
 const LIMIT = Number(flag("limit", 12));

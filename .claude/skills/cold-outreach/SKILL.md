@@ -5,6 +5,8 @@ description: Cold email and cold LinkedIn to a named person at a startup, with a
 
 # Cold outreach (the cold segment)
 
+> **CLOSED by the user, 2026-12-04, until he asks to turn it on.** Check `profile/segments.yaml` first: if `cold: false`, do not run this skill, pick no targets and write no cold drafts, even if asked by a board button or a scout; tell him it is closed. Only his own words in chat reopen it (then set `cold: true`).
+
 Direct cold email and cold LinkedIn to people at startups. The reader gets something real that the user made for
 them, not a polished template. **Read `profile/cold-methods.md` first. It is the rulebook; this file is the
 procedure.** Also read `profile/voice.md` (including the India register), `profile/outreach-playbook.md`,

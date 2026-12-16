@@ -126,16 +126,25 @@ stalest cells. What the 2026-10-13 tests changed:
   the pools' common words.
 - The log namespace was reset (`linkedin3:`), so every cell starts as never-run.
 
+**Tested recipe (2026-12-09), content search.** The scroll container is `main` itself (not the window, and not anything inside it), so `window.scrollBy` and a loop over `main *` do nothing and leave 6 posts. Scroll `main`, count, then read 30 and print only the tech-seat ones (the tool cuts output at about 1,000 characters, so never print all 30):
+```js
+const m=document.querySelector('main'); let st=0; for(let i=0;i<40&&st<4;i++){ const c=m.querySelectorAll('li').length; m.scrollTop=m.scrollHeight; await new Promise(r=>setTimeout(r,1500)); st=m.querySelectorAll('li').length===c?st+1:0; if((m.innerText.match(/Feed post/g)||[]).length>=30) break; }
+const P=m.innerText.replace(/https?:\S+/g,'[l]').replace(/[?&=]/g,' ').replace(/[^\x00-\x7F\u20b9]/g,'').split('Feed post').filter(Boolean).slice(0,30).map(p=>p.replace(/\s+/g,' ').replace(/^.*?Follow /,''));
+const tech=/developer|software|SDE|backend|full.?stack|python|AI engineer|data engineer|LLM|web3/i; const hit=P.map((p,i)=>[i+1,p]).filter(([i,p])=>tech.test(p.slice(0,260)));
+'read '+P.length+', tech '+hit.length+'\n'+hit.map(([i,p])=>i+'. '+p.slice(0,95)).join('\n')
+```
 **Tested recipe (2026-12-16), Jobs tab. Use this one; it replaces every earlier Jobs-tab selector, scroll or "virtualized list" note in this file.**
 1. Load the search URL, wait 5s. Paste `.claude/skills/linkedin-scout/li-jobs-dom.js` into `javascript_tool`.
 2. `window.__lj.cards().length` gives the page's cards (25). They are all in the DOM, so no scrolling is needed. A scroll container is not virtualized on this layout.
 3. `await window.__sum([0,1,2,3,4])`, five at a time (a call over 45s times out). Read the lines, then for every card with no clear veto read the body: `(await window.__lj.open(i)).text` sliced from `About the job`, in pieces of about 900 characters (longer output is cut).
 4. No years line is not "no bar": read the requirements section before keeping. A `STALE?` mark means open that card again.
-5. Page 2: click the `Next` button inside `window.__lj.list()` (or load `&start=25`), wait 4s. `window.__lj` survives a Next click; paste the file again after a navigate.
+5. Page 2: click the `Next` button inside `window.__lj.list()` (or load `&start=25`), wait 4s. `window.__lj` survives a Next click; paste the file again after a navigate. Cards 26 to 30 are indexes 0 to 4 there.
 6. Never return a URL or raw `href` from `javascript_tool`, and strip `= ? & %` from text, or the result is blocked as cookie or query-string data. Get a job's link as `https://www.linkedin.com/jobs/view/{currentJobId}/`.
 If `cards()` is empty or `list()` is undefined, LinkedIn changed the layout again: probe the scrollers, fix the helper file and this recipe in the same session.
 
-**For every query, read the top 10 results, not the first two.** LinkedIn lazy-loads the feed, so
+Strip `?`, `&` and `=` from printed text or the tool blocks the result as "cookie/query string data". For the Jobs tab use the 2026-12-16 recipe above.
+
+**the user, 2026-12-09: read the top 30, for every Jobs-tab search and every content query (the 10 below is superseded). For the Jobs tab, use the 2026-12-16 recipe above (25 cards a page, then Next).** **For every query, read the top 10 results, not the first two.** LinkedIn lazy-loads the feed, so
 `get_page_text` straight after load shows two or three posts. Load the URL, wait 5s, scroll 8 ticks
 three times with a 2s pause, then extract the first ten posts:
 
@@ -342,3 +351,7 @@ better fallback is `/network-scout` lens 3 (alumni), which does not depend on an
 ## Run log
 
 At the end of every run, record it for the board's Report tab: `node scripts/log-run.mjs "LinkedIn" ok|partial|failed --note "why, if not ok"`.
+
+## Open every card (overrides any triage-first line above)
+
+- **Open every LinkedIn Jobs card (the user, 2026-12-13, going forward; overrides "triage, then open the survivors").** In every Jobs-tab search, the 24-hour sweep and every job-alert email, open **every** card and read the posting (years, level, start date, location, batch) before keeping or dropping it. A title, company or snippet never drops a card. Follow the pages until the top 30 (or all, if fewer) are opened. Count in COVERAGE as `cards seen n, opened n`; any unopened card makes the run PARTIAL.

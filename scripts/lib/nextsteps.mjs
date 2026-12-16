@@ -9,7 +9,7 @@
  * Action kinds the page understands: open (a URL), copy (text), file (a file in the job's folder),
  * reveal (the folder in Finder), move (a board move), ask (a request for Claude to copy into chat).
  */
-const FILE_LABELS = [["resume.pdf", "Resume"], ["cover-letter.pdf", "Cover letter"]];
+const FILE_LABELS = [["your_name_resume.pdf", "Resume"], ["resume.pdf", "Resume"], ["cover-letter.pdf", "Cover letter"]];
 const dayDiff = (a, b) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000);
 
 /**

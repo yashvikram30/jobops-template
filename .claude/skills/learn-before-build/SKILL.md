@@ -72,7 +72,7 @@ So when the concept lands, record it:
 
 ```bash
 cd ~/PROJECTS/Me/learn-ops
-node scripts/tested.mjs --record \
+node ~/PROJECTS/Me/learn-ops/scripts/tested.mjs --record \
   --concept "check-then-act / flock" --status taught \
   --area Concurrency --evidence learner/exams/flock/
 ```
@@ -100,8 +100,8 @@ instead and `/interview-debrief` handles the write.
 The same overview → story → predicted-Q&A → toy-example sequence is also used, adapted for a
 non-interactive written piece (no pacing, no back-and-forth), in:
 
-- `learn-ops/.claude/skills/read/SKILL.md` — the daily concept deep-dive.
-- `article-ops/.claude/skills/article-write/SKILL.md` — published technical explainers.
+- the `read` skill in the learn-ops repo — the daily concept deep-dive.
+- the `article-write` skill in the article-ops repo — published technical explainers.
 
 Both fold the "predicted questions" step into inline prose (ask flatly, answer flatly) rather
 than a literal Q&A block, since a published piece can't pause for a reply. This skill is the

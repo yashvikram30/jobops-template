@@ -1,6 +1,6 @@
 # JobOps
 
-A local-first job-search system, shipped here as a template. It finds roles early, builds a tailored
+A local-first job-search system. This public copy holds no personal data. It finds roles early, builds a tailored
 application for each one, and hands it over for review. **Nothing is sent or submitted for
 you.** The only exception is the `/autoapply` lane, and it ships in dry-run (see below).
 
@@ -9,7 +9,7 @@ This file is the short version.
 
 ---
 
-## Use this template
+## Set up your copy
 
 1. Fill in `profile/facts.yaml` first. Every skill and check reads it, and a claim that is not traceable to it must never be generated.
 2. Put your base resume in `resumes/base.md` (house format: Education, Experience, Projects, Technical Skills, Achievements) and write your voice rules in `profile/voice.md`.
@@ -25,19 +25,100 @@ This repo contains no personal data. Do not commit your own `inbox/`, `applicati
 
 Claude does the mechanical and research work. You do the judgment and the sending.
 
-```
- FIND          scouts  →  inbox/leads.md (graded A–F)  +  the board
- WARM FIRST    referrals / alumni asks  →  inbox/referrals.md  (before any application)
- WORK IT       research → tech-read → resume → cover letter → outreach → pack
- CHECK         work-reviewer (facts, links, ATS)  +  cold-email-critic (would a person reply?)
- YOU           read it, edit it, send it, click submit
- LEARN         /outcome → tracker + profile/learnings.md → feeds the next application
+```mermaid
+flowchart LR
+  A[Scouts] --> B[leads.md<br/>graded A to F]
+  B --> C[Gates + rank<br/>+ posting proof]
+  C --> D{Lane}
+  D -->|A or B| E[Referral ask first]
+  D -->|C| F[C lane<br/>dry run]
+  E --> G[Work it:<br/>research, resume, letter, pack]
+  G --> H[Two reviewers]
+  H --> I((You send))
+  F --> I
+  I --> J[tracker.md<br/>follow-ups]
+  J --> K[learnings.md]
+  K -.-> G
 ```
 
-Strategy since 2026-10-29: **fewer, better, warm first.** Work A/B leads only, ask for a
-referral before applying, and prefer seats that start in January 2027 or later.
+Strategy: **fewer, better, warm first.** Work A and B leads only and ask for a referral before applying.
 
----
+## Lanes
+
+A lane is a route a lead can take. Only two lanes can act on their own, and both ship switched off.
+
+| Lane | Command | For | Sends anything? | Ships |
+|---|---|---|---|---|
+| Main pipeline | `/jobsearch`, then work it | A and B leads | No, you send | On |
+| Referral | `/network-scout`, `/approach` | A named person per job | No, you press Send | On |
+| C lane | `/autoapply` | C-grade leads | Only if enabled | Dry run (`profile/autoapply.yaml`) |
+| Gig | `/gig-outreach` | Freelance and contract work | One approved message at a time, if enabled | Off (`profile/gig-lane.yaml`) |
+| Cold segment | `/cold-outreach` | Startups with no open job | No, drafts only | Off (`profile/segments.yaml`) |
+
+```mermaid
+flowchart TD
+  L[New lead] --> P{Posting opened<br/>and proven live?}
+  P -->|No| X[No lead, ask nobody]
+  P -->|Yes| G{Grade}
+  G -->|A or B| R[Find people who can refer you]
+  R --> S[You send the ask]
+  S --> AP[You apply]
+  G -->|C| C[C lane: fill and draft,<br/>stop before Submit]
+  G -->|D or F| N[Drop]
+  AP --> T[Tracker: sent]
+  T -->|7 days silent| U[Follow-up draft]
+  U -->|7 more days| V[Ghosted]
+```
+
+### Scout channels
+
+| Channel | How it reads | Script or skill | Notes |
+|---|---|---|---|
+| HN thread and job stories | Script | `scout.mjs`, `hn-jobs.mjs` | Bursts early in each month |
+| Job boards | Script | `board-scout.mjs` | Crypto, remote, Japan, EU and startup boards |
+| Company careers pages | Script | `board-scout.mjs --mnc` | List in `profile/career-sites.json` |
+| Intern and new-grad lists | Script | `board-scout.mjs --lists` | No description, so capped at B |
+| YC job grid | Script | `yc-scout.mjs` | Public, no login |
+| Funding signals | Script | `signal-scout.mjs` | Companies before they post |
+| LinkedIn | Your Chrome | `/linkedin-scout` | Manual, read-only |
+| Naukri | Your Chrome | `/naukri-scout` | India fresher and remote |
+| Work in Finland | Your Chrome | `/finland-scout` | Rotating search terms |
+| X | Your Chrome | `/x-scout` | Not part of `/jobsearch` |
+
+## Tools
+
+| Stage | Tool | What it does |
+|---|---|---|
+| Gate | `scripts/gate.mjs` | Drops dead, senior, walled or unreachable postings |
+| Gate | `scripts/posting-guard.mjs` | Flags hidden text and injected instructions in postings |
+| Gate | `scripts/verify-posting.mjs` | Proves one specific posting is live before any ask |
+| Rank | `scripts/rank-leads.mjs` | One shortlist by grade, deadline, freshness and warm path |
+| Research | `/company-research`, `/tech-read` | Dossier; their stack with evidence and two good questions |
+| Write | `/tailor-resume`, `/cover-letter`, `/outreach` | Documents from `profile/facts.yaml` only |
+| Score | `/ats-score`, `scripts/pack-check.mjs` | ATS score, banned words and claims, PDF text layer |
+| Review | `work-reviewer`, `cold-email-critic` | Facts and links; would a person reply |
+| Fill | `/apply-pack` + `extension/` | Autofills the form, never clicks submit |
+| Memory | `scripts/company-playbook.mjs`, `company-history.mjs` | What each company needs and what happened before |
+| Memory | `scripts/referral-ready.mjs` | Companies with people ready, searched for openings |
+| State | `scripts/lib/transitions.mjs` | The only writer of leads, tracker and signals; has Undo |
+| Track | `scripts/followups.mjs`, `analytics.mjs` | Overdue touches; what converts |
+
+```mermaid
+flowchart LR
+  subgraph Stores
+    L[inbox/leads.md]
+    R[inbox/referrals.md]
+    A[applications/ folders]
+    T[applications/tracker.md]
+  end
+  L & R & A & T --> S[scripts/lib/state.mjs]
+  S --> B[Board]
+  S --> F[followups]
+  S --> N[analytics]
+  B -->|moves| M[transitions.mjs]
+  M --> L
+  M --> T
+```
 
 ## What runs the show
 
@@ -51,10 +132,10 @@ referral before applying, and prefer seats that start in January 2027 or later.
 
 ## The pipeline for one lead
 
-1. **Scout.** `scout-all.mjs` runs the scriptable sources (HN, YC, job boards, careers pages, intern lists, funding signals) in about 40 seconds. `/x-scout`, `/linkedin-scout` and `/network-scout` cover the browser channels.
+1. **Scout.** `scout-all.mjs` runs the scriptable sources (HN, YC, job boards, careers pages, intern lists, funding signals) in about 40 seconds. `/linkedin-scout`, `/naukri-scout`, `/finland-scout` and `/network-scout` cover the browser channels.
 2. **Gate and rank.** `gate.mjs` drops dead, senior, walled or unreachable postings. `rank-leads.mjs` makes one shortlist. `posting-guard.mjs` strips hidden text from third-party postings.
 3. **Work it.** `/company-research`, then `/tech-read` (their stack, with evidence, and two questions only an internals reader would ask), `/tailor-resume` (loops with `/ats-score` until 80+), `/cover-letter`, `/outreach`, `/apply-pack`.
-4. **Referral route.** Every worked job gets a named person who could refer the user, with the ask drafted in `outreach.md`. your college alumni come first.
+4. **Referral route.** Every worked job gets a named person who could refer the user, with the ask drafted in `outreach.md`. Alumni of your college come first.
 5. **Review.** Two subagents check the folder before it is called done:
    - `work-reviewer` re-fetches the posting, checks addresses, links, claims against `facts.yaml`, and the resume PDF as an ATS reads it. Writes `review.md` (PASS / FIX / BLOCK).
    - `cold-email-critic` reads each outbound message as a senior engineer would and returns SEND / REWRITE / DO NOT SEND. A hook runs `scripts/email-smell.mjs` after every email-file edit as the instant first layer.
@@ -93,14 +174,6 @@ node --test scripts/lib/transitions.test.mjs scripts/lib/transitions.work.test.m
 
 The fuzz test applies thousands of random moves, checks the files stay well formed and agree, and undoes them all back to the original bytes.
 
-## The other lanes
-
-- **Cold segment** (`/cold-outreach`): up to 3 targets per run, each with one real artifact made for that person (a short video, a handwritten note, an annotated one-pager). No artifact, no message.
-- **C lane** (`/autoapply`): cheap handling for C-grade leads. **Dry-run** until `profile/autoapply.yaml` says `enabled: true`. It never messages a named human; those stay drafts.
-- **Referrals tab**: reads `inbox/referrals.md` through `scripts/lib/referrals.mjs`. Each person is one line with a state (`queued`, `invite-sent`, `ask-sent`, `replied`, ...). Advance the state when you send something.
-
----
-
 ## Daily use
 
 ```
@@ -114,7 +187,7 @@ cd ~/Downloads/job-ops && claude
 
 ## Rules worth knowing
 
-- **Truth:** nothing goes out that is not traceable to `profile/facts.yaml` or `profile/stories.md`. `banned_claims` lists numbers he cannot defend. No Rust anywhere.
+- **Truth:** nothing goes out that is not traceable to `profile/facts.yaml` or `profile/stories.md`. `banned_claims` lists numbers you cannot defend.
 - **Voice:** plain English, short sentences, no em dashes, no "passionate/leverage/thrilled". Indian companies get the formal register (`Dear {Name},` ... `Regards,`). See `profile/voice.md`.
 - **Sell yourself:** credentials first, a first-month deliverable, a specific ask. No apologies, no volunteered gaps.
 - **Changes apply going forward.** A new rule never triggers a rewrite of old resumes or letters.

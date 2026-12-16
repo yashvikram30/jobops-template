@@ -427,7 +427,7 @@ function buildItems() {
   for (const slug of existsSync(join(ROOT, "applications")) ? readdirSync(join(ROOT, "applications")) : []) {
     try {
       const d = join(ROOT, "applications", slug);
-      if (!existsSync(join(d, "resume.pdf"))) continue;
+      if (!existsSync(join(d, "your_name_resume.pdf")) && !existsSync(join(d, "resume.pdf"))) continue;
       const lc = JSON.parse(readFileSync(join(d, "pack.json"), "utf8")).lead_company;
       if (lc) draftedCo.add(String(lc).toLowerCase());
     } catch {}

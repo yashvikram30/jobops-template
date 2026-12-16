@@ -3,7 +3,7 @@
  * resume-pdf.mjs — markdown resume → ATS-safe PDF via headless Brave (any Chromium: set CHROME_PATH). No dependencies.
  *
  *   node scripts/resume-pdf.mjs resumes/base.md
- *   node scripts/resume-pdf.mjs applications/acme/resume.md   # → resume.pdf next to it
+ *   node scripts/resume-pdf.mjs applications/acme/resume.md   # → your_name_resume.pdf next to it
  *   node scripts/resume-pdf.mjs applications/acme/cv.md --pages 2   # a CV: same house format, up to two pages
  *
  * Renders the house format (matches resumes/base.pdf): serif, small-caps name and section
@@ -101,7 +101,8 @@ const styles = (d) => `
   h2, .entry, .sub { break-after: avoid; } li { break-inside: avoid; }
 `;
 
-const out = resolve(input.replace(/\.md$/, ".pdf"));
+// the user, 2026-12-15: the resume that gets attached is always named your_name_resume.pdf (a file called resume.md renders to that name; other inputs keep <name>.pdf).
+const out = resolve(/(^|\/)resume\.md$/.test(input) ? input.replace(/resume\.md$/, "your_name_resume.pdf") : input.replace(/\.md$/, ".pdf"));
 const chrome = process.env.CHROME_PATH || "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser";
 const pageCount = (f) =>
   Math.max(...[...readFileSync(f).toString("latin1").matchAll(/\/Count\s+(\d+)/g)].map((m) => +m[1]), 1);

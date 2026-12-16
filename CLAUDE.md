@@ -633,3 +633,9 @@ honest sample the system will ever have for "what converts".
   `gh-tools/pr-wedge.mjs {org}` (motivation-3 targets), `gh-tools/profile-audit.mjs`
   (monthly — the user's own GitHub is a landing page).
 - Extension: load `extension/` unpacked at chrome://extensions (Developer mode).
+
+## Added tools
+- **No posting, no ask.** Before any referral ask, DM, application or folder, open one specific posting URL and run `node scripts/verify-posting.mjs <url>`.
+- **Company playbook first.** Run `node scripts/company-playbook.mjs brief <company>` before working a job; record the outcome with the same script. Data: `profile/company-playbook.json`. Timeline: `node scripts/company-history.mjs show <company>`.
+- **Referral-ready list.** `node scripts/referral-ready.mjs` keeps companies where people can already refer you and searches them for openings.
+- **LinkedIn Jobs pages** are read with `.claude/skills/linkedin-scout/li-jobs-dom.js`. Every run includes a standing "software engineer" search, past 24 hours.

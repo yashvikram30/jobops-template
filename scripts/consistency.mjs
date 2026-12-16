@@ -21,6 +21,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { checkReferralHeadings, loadLedger } from "./lib/posting-proof.mjs";
 import { loadState, loadLeads, loadTracker, applicationCounts, folderComplete, APPLIED_STATUSES, STATUSES, canon, ROOT, TODAY } from "./lib/state.mjs";
 
 const args = new Set(process.argv.slice(2));
@@ -46,6 +47,12 @@ export function runChecks() {
   for (const t of tracker) (trackerBy.get(t.key) || trackerBy.set(t.key, []).get(t.key)).push(t);
   const bestStatus = (key) => (trackerBy.get(key) || []).map((t) => t.status)
     .sort((a, b) => (STATUSES[b]?.rank ?? -1) - (STATUSES[a]?.rank ?? -1))[0] || null;
+
+  // 1b. Posting proof (the user, 2026-12-07, Sigmoid): no active referral person under a job nobody opened. ------------------
+  try {
+    const rf = join(ROOT, "inbox/referrals.md");
+    if (existsSync(rf)) for (const b of checkReferralHeadings(readFileSync(rf, "utf8"), loadLedger())) err("posting-not-verified", `${b.heading}: ${b.why}`);
+  } catch {}
 
   // 1. The tracker itself ----------------------------------------------------------------
   for (const d of st.drift.filter((d) => d.type === "unparseable-status")) err("tracker-status", `${d.detail}`);

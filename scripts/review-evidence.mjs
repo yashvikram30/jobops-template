@@ -53,7 +53,7 @@ for (const p of pdfs) {
   const path = join(dir, p);
   const info = sh("pdfinfo", [path]);
   const text = sh("pdftotext", ["-layout", path, "-"]);
-  const mdName = p.replace(".pdf", ".md");
+  const mdName = p === "your_name_resume.pdf" ? "resume.md" : p.replace(".pdf", ".md");
   const md = rd(mdName);
   const stale = md && out.files.find((f) => f.file === mdName) && statSync(join(dir, mdName)).mtimeMs > statSync(path).mtimeMs + 1000;
   out.pdf[p] = {

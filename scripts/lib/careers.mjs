@@ -37,7 +37,11 @@ const DELAY = 400;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const decode = (s = "") =>
-  String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+  String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ")
+    // Numeric entities: HP ships "10+ years" as "10&#43; years", which hid the bar from every years check.
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&amp;/g, "&");
 /** HTML (possibly entity-escaped HTML, as Greenhouse ships it) to plain text. */
 const text = (s = "") => decode(decode(s)).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
@@ -119,7 +123,7 @@ async function workday(co, o) {
       url: info.externalUrl || `https://${co.host}/en-US/${co.site}${p.externalPath}`,
       posted,
       location: p.locationsText ?? info.location ?? "",
-      text: `${p.title} ${p.locationsText ?? ""} ${info.timeType ?? ""} ${text(info.jobDescription).slice(0, 2200)}`,
+      text: `${p.title} ${p.locationsText ?? ""} ${info.timeType ?? ""} ${text(info.jobDescription).slice(0, 6000)}`,
     });
   }
   return out;
@@ -143,7 +147,7 @@ async function greenhouse(co, o) {
       url: j.absolute_url,
       posted: j.first_published ?? j.updated_at,
       location: j.location?.name ?? "",
-      text: `${j.title} ${j.location?.name ?? ""} ${text(content).slice(0, 2200)}`,
+      text: `${j.title} ${j.location?.name ?? ""} ${text(content).slice(0, 6000)}`,
     });
   }
   return out;
@@ -163,7 +167,7 @@ async function lever(co, o) {
       url: j.hostedUrl,
       posted: j.createdAt ? new Date(j.createdAt).toISOString() : null,
       location: where,
-      text: `${j.text} ${where} ${String(j.descriptionPlain ?? "").slice(0, 2200)}`,
+      text: `${j.text} ${where} ${String(j.descriptionPlain ?? "").slice(0, 6000)}`,
     }));
 }
 
@@ -181,7 +185,7 @@ async function ashby(co, o) {
       url: j.jobUrl,
       posted: j.publishedAt ?? null,
       location: where,
-      text: `${j.title} ${where} ${String(j.descriptionPlain ?? "").slice(0, 2200)}`,
+      text: `${j.title} ${where} ${String(j.descriptionPlain ?? "").slice(0, 6000)}`,
     }));
 }
 
@@ -213,7 +217,32 @@ async function amazon(co, o) {
     }));
 }
 
-const ADAPTERS = { workday, greenhouse, lever, ashby, amazon };
+// Oracle HCM candidate-experience sites (Akamai): public hcmRestApi, keyword finder, newest first.
+async function oracleHcm(co, o) {
+  const base = `https://${co.host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions`;
+  const seen = new Map();
+  for (const kw of o.terms) {
+    const url = `${base}?onlyData=true&expand=requisitionList&finder=${encodeURIComponent(`findReqs;siteNumber=${co.site},keyword=${kw},limit=50,sortBy=POSTING_DATES_DESC`)}`;
+    try {
+      for (const j of (await req(url)).items?.[0]?.requisitionList ?? []) seen.set(j.Id, j);
+    } catch (e) { if (/bot wall/.test(e.message)) throw e; }
+    await sleep(DELAY);
+  }
+  return [...seen.values()]
+    .filter((j) => titleOk(j.Title) && (o.abroad || j.PrimaryLocationCountry === "IN" || PLACE_DEFAULT.test(j.PrimaryLocation ?? "")))
+    .slice(0, o.detailCap)
+    .map((j) => ({
+      id: `oh:${co.host}:${j.Id}`,
+      title: j.Title,
+      company: co.name,
+      url: co.job_url.replace("{id}", j.Id),
+      posted: j.PostedDate ?? null,
+      location: `${j.PrimaryLocation ?? j.PrimaryLocationCountry ?? ""} ${j.WorkplaceTypeCode ?? ""}`.trim(),
+      text: `${j.Title} ${j.PrimaryLocation ?? ""} ${text(j.ShortDescriptionStr ?? "").slice(0, 1200)}`,
+    }));
+}
+
+const ADAPTERS = { workday, greenhouse, lever, ashby, amazon, "oracle-hcm": oracleHcm };
 
 // ---------------------------------------------------------------- entry point
 

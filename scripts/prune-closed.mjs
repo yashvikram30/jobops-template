@@ -20,7 +20,7 @@ import { ROOT, loadState } from "./lib/state.mjs";
 
 const apply = process.argv.includes("--apply");
 const CLOSED = new Set(["rejected", "ghosted"]);
-const PDF_SOURCE = { "resume.pdf": "resume.md", "cv.pdf": "cv.md", "cover-letter.pdf": "cover-letter.md" };
+const PDF_SOURCE = { "resume.pdf": "resume.md", "your_name_resume.pdf": "resume.md", "cv.pdf": "cv.md", "cover-letter.pdf": "cover-letter.md" };
 const ALWAYS = ["pack.json", "stack-probe.json"];
 
 const state = loadState();
@@ -35,7 +35,7 @@ for (const c of companies) {
   for (const [pdf, src] of Object.entries(PDF_SOURCE)) {
     if (!c.folder.files.includes(pdf)) continue;
     // the PDF has a text twin, or the folder still has outreach.md to stay complete on
-    if (c.folder.files.includes(src) || (pdf === "resume.pdf" && c.folder.files.includes("outreach.md"))) doomed.push(pdf);
+    if (c.folder.files.includes(src) || ((pdf === "resume.pdf" || pdf === "your_name_resume.pdf") && c.folder.files.includes("outreach.md"))) doomed.push(pdf);
   }
   if (!doomed.length) continue;
   folders++;

@@ -30,6 +30,7 @@
  * problem is a warning. Reversible: reset the box char, `gh issue reopen <n>`.
  */
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { today } from "./lib/today.mjs";
@@ -56,6 +57,12 @@ if (!query) {
 if (onSignals && !promote && !skip) {
   console.error('Signals need an explicit decision: add --promote (moving to applications/) or --skip.');
   process.exit(1);
+}
+
+// Reminder (never blocks): closing or passing a job should leave a note in the company playbook first.
+if (!onSignals && !promote) {
+  const r = spawnSync("node", [join(ROOT, "scripts", "company-playbook.mjs"), "recorded", query], { encoding: "utf8" });
+  if (r.status !== 0) console.warn(`⚠ ${(r.stdout || r.stderr || "").trim()}`);
 }
 
 const FILE = onSignals ? SIGNALS : LEADS;

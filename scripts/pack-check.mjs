@@ -41,6 +41,8 @@ if (!targets.length) { console.error("usage: node scripts/pack-check.mjs <slug> 
 
 const BANNED_WORDS = ["leverage", "passionate", "thrilled", "seamless", "align perfectly", "proven track record", "extensive experience", "proficient", "kindly", "sheer", "esteemed", "respected sir"];
 // Rules that arrived on a date: a folder written before it gets a warning, not an error.
+// the user, 2026-12-14: resumes written from this date say the your employer internship is completed; older files are not swept.
+const SMS_DONE_RULE = new Date("2026-12-14T00:00:00").getTime();
 const RUST_RULE = new Date("2026-10-10T00:00:00").getTime();
 const SECTIONS_RESUME = ["Education", "Experience", "Projects", "Technical Skills", "Achievements"];
 const SECTIONS_CV = ["Profile", "Education", "Experience", "Projects", "Technical Skills", "Open Source, Writing and Content", "Hackathons", "Leadership and Activities", "Availability"];
@@ -120,15 +122,16 @@ function checkFolder(slug) {
     if (odd.length) W(`${f}: bullets that may open with a noun, not a past-tense verb: ${[...new Set(odd)].join(", ")}`);
     // date guardrails
     const t0 = TODAY();
-    if (/your employer @ July 2026 – December 2026/.test(t) && t0 < "2026-12-26") E(`${f}: your employer is ended before 25 Dec 2026 (it reads December 2026)`);
-    if (/your employer @ July 2026 – Present/.test(t) && t0 >= "2026-12-26") E(`${f}: your employer still reads Present after 25 Dec 2026`);
+    // the user, 2026-12-14: the your employer internship is completed. July 2026 – December 2026, past tense, never Present.
+    if (/your employer @ July 2026 – Present/.test(t) && t0 >= "2026-12-14" && mtime(f) >= SMS_DONE_RULE) E(`${f}: your employer reads Present, but the internship is completed (the user, 2026-12-14): write July 2026 – December 2026 in the past tense`);
     if (/your previous employer @ [^\n]*Present/.test(t)) E(`${f}: your previous employer reads Present (it was a contract that ended Nov 2025)`);
     // the PDF
-    const pdf = join(dir, f.replace(/\.md$/, ".pdf"));
-    if (!existsSync(pdf)) E(`${f.replace(".md", ".pdf")}: missing (run resume-pdf.mjs)`);
+    const pdfBase = f === "resume.md" && existsSync(join(dir, "your_name_resume.pdf")) ? "your_name_resume.pdf" : f.replace(/\.md$/, ".pdf");   // the user, 2026-12-15: new resumes are your_name_resume.pdf; older folders keep resume.pdf
+    const pdf = join(dir, pdfBase);
+    if (!existsSync(pdf)) E(`${pdfBase}: missing (run resume-pdf.mjs)`);
     else {
-      if (mtime(f) > statSync(pdf).mtimeMs + 1000) E(`${f.replace(".md", ".pdf")}: older than ${f}, so it is stale (re-render)`);
-      pdfFindings(pdf, f.replace(".md", ".pdf"), f === "resume.md" ? SECTIONS_RESUME : [], E, W);
+      if (mtime(f) > statSync(pdf).mtimeMs + 1000) E(`${pdfBase}: older than ${f}, so it is stale (re-render)`);
+      pdfFindings(pdf, pdfBase, f === "resume.md" ? SECTIONS_RESUME : [], E, W);
       const n = pages(pdf);
       if (f === "resume.md" && n && n !== 1) E(`resume.pdf: ${n} pages, must be 1`);
       if (f === "cv.md" && n) {
