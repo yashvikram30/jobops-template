@@ -55,21 +55,6 @@ A lane is a route a lead can take. Only two lanes can act on their own, and both
 | Gig | `/gig-outreach` | Freelance and contract work | One approved message at a time, if enabled | Off (`profile/gig-lane.yaml`) |
 | Cold segment | `/cold-outreach` | Startups with no open job | No, drafts only | Off (`profile/segments.yaml`) |
 
-```mermaid
-flowchart TD
-  L["New lead"] --> P{"Posting opened and proven live?"}
-  P -->|No| X["No lead, ask nobody"]
-  P -->|Yes| G{"Grade"}
-  G -->|A or B| R["Find people who can refer you"]
-  R --> S["You send the ask"]
-  S --> AP["You apply"]
-  G -->|C| C["C lane: fill and draft, stop before Submit"]
-  G -->|D or F| N["Drop"]
-  AP --> T["Tracker: sent"]
-  T -->|7 days silent| U["Follow-up draft"]
-  U -->|7 more days| V["Ghosted"]
-```
-
 ### Scout channels
 
 | Channel | How it reads | Script or skill | Notes |
@@ -102,26 +87,6 @@ flowchart TD
 | Memory | `scripts/referral-ready.mjs` | Companies with people ready, searched for openings |
 | State | `scripts/lib/transitions.mjs` | The only writer of leads, tracker and signals; has Undo |
 | Track | `scripts/followups.mjs`, `analytics.mjs` | Overdue touches; what converts |
-
-```mermaid
-flowchart LR
-  subgraph Stores
-    L["inbox/leads.md"]
-    R["inbox/referrals.md"]
-    A["applications/ folders"]
-    T["applications/tracker.md"]
-  end
-  L --> S["scripts/lib/state.mjs"]
-  R --> S
-  A --> S
-  T --> S["scripts/lib/state.mjs"]
-  S --> B["Board"]
-  S --> F["followups"]
-  S --> N["analytics"]
-  B -->|moves| M["transitions.mjs"]
-  M --> L
-  M --> T
-```
 
 ## What runs the show
 
