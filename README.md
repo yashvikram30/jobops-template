@@ -57,36 +57,16 @@ A lane is a route a lead can take. Only two lanes can act on their own, and both
 
 ### Scout channels
 
-| Channel | How it reads | Script or skill | Notes |
-|---|---|---|---|
-| HN thread and job stories | Script | `scout.mjs`, `hn-jobs.mjs` | Bursts early in each month |
-| Job boards | Script | `board-scout.mjs` | Crypto, remote, Japan, EU and startup boards |
-| Company careers pages | Script | `board-scout.mjs --mnc` | List in `profile/career-sites.json` |
-| Intern and new-grad lists | Script | `board-scout.mjs --lists` | No description, so capped at B |
-| YC job grid | Script | `yc-scout.mjs` | Public, no login |
-| Funding signals | Script | `signal-scout.mjs` | Companies before they post |
-| LinkedIn | Your Chrome | `/linkedin-scout` | Manual, read-only |
-| Naukri | Your Chrome | `/naukri-scout` | India fresher and remote |
-| Work in Finland | Your Chrome | `/finland-scout` | Rotating search terms |
-| X | Your Chrome | `/x-scout` | Not part of `/jobsearch` |
+- **Scripted:** HN threads and job stories, job boards, company careers pages (`profile/career-sites.json`), intern lists, the YC grid and funding signals. `node scripts/scout-all.mjs` runs them all.
+- **In your Chrome, read-only:** `/linkedin-scout`, `/naukri-scout`, `/finland-scout`. `/x-scout` exists but is not part of `/jobsearch`.
 
 ## Tools
 
-| Stage | Tool | What it does |
-|---|---|---|
-| Gate | `scripts/gate.mjs` | Drops dead, senior, walled or unreachable postings |
-| Gate | `scripts/posting-guard.mjs` | Flags hidden text and injected instructions in postings |
-| Gate | `scripts/verify-posting.mjs` | Proves one specific posting is live before any ask |
-| Rank | `scripts/rank-leads.mjs` | One shortlist by grade, deadline, freshness and warm path |
-| Research | `/company-research`, `/tech-read` | Dossier; their stack with evidence and two good questions |
-| Write | `/tailor-resume`, `/cover-letter`, `/outreach` | Documents from `profile/facts.yaml` only |
-| Score | `/ats-score`, `scripts/pack-check.mjs` | ATS score, banned words and claims, PDF text layer |
-| Review | `work-reviewer`, `cold-email-critic` | Facts and links; would a person reply |
-| Fill | `/apply-pack` + `extension/` | Autofills the form, never clicks submit |
-| Memory | `scripts/company-playbook.mjs`, `company-history.mjs` | What each company needs and what happened before |
-| Memory | `scripts/referral-ready.mjs` | Companies with people ready, searched for openings |
-| State | `scripts/lib/transitions.mjs` | The only writer of leads, tracker and signals; has Undo |
-| Track | `scripts/followups.mjs`, `analytics.mjs` | Overdue touches; what converts |
+- **Gate and rank:** `gate.mjs`, `posting-guard.mjs` (hidden text), `verify-posting.mjs` (proves a posting is live), `rank-leads.mjs`.
+- **Write:** `/company-research`, `/tech-read`, `/tailor-resume`, `/cover-letter`, `/outreach`, all from `profile/facts.yaml`.
+- **Check:** `/ats-score`, `pack-check.mjs`, the `work-reviewer` and `cold-email-critic` agents.
+- **Send help:** `/apply-pack` and `extension/` fill the form and never click submit.
+- **Memory and state:** `company-playbook.mjs`, `company-history.mjs`, `referral-ready.mjs`, `followups.mjs`, `analytics.mjs`. Only `scripts/lib/transitions.mjs` writes leads and tracker, with Undo.
 
 ## What runs the show
 
